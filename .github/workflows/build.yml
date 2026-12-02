@@ -11,20 +11,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build APK avec Flet
-        id: build
-        uses: flet-dev/flet-build-action@v1
+      - name: Installer Python
+        uses: actions/setup-python@v5
         with:
-          target: apk
-          project-name: morpion-pro
-          product-name: "Morpion Pro"
-          org-name: "com.davy.morpion"
-          build-number: ${{ github.run_number }}
+          python-version: '3.11'
+
+      - name: Installer Java et Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Installer Flet
+        run: pip install flet
+
+      - name: Compiler l'APK
+        run: flet build apk --project "morpion-pro" --product "Morpion Pro" --org "com.davy.morpion"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: morpion-pro-apk
-          path: ${{ steps.build.outputs.archive-path }}
-          archive: false
+          path: build/apk/*.apk
           if-no-files-found: error
