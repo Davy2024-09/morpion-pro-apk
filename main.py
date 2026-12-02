@@ -13,6 +13,7 @@ def main(page: ft.Page):
     joueur_actuel = "X"
     jeu_actif = True
     mode_ia = True
+    niveau_ia = "moyen"
     scores = {"X": 0, "O": 0, "Nul": 0}
 
     combinaisons = [
@@ -67,19 +68,26 @@ def main(page: ft.Page):
             return meilleur
 
     def meilleur_coup_ia():
-        # Légère variation au premier tour pour varier les parties
+        cases_vides = [i for i, v in enumerate(grille) if v == ""]
+        if not cases_vides:
+            return -1
+
+        probabilites = {"facile": 0.3, "moyen": 0.7, "imbattable": 1.0}
+        if random.random() > probabilites[niveau_ia]:
+            return random.choice(cases_vides)
+
         if grille.count("") == 9:
             return random.choice([0, 2, 4, 6, 8])
+
         meilleur_score = -100
         coup = -1
-        for i in range(9):
-            if grille[i] == "":
-                grille[i] = "O"
-                score = minimax(grille, 0, False)
-                grille[i] = ""
-                if score > meilleur_score:
-                    meilleur_score = score
-                    coup = i
+        for i in cases_vides:
+            grille[i] = "O"
+            score = minimax(grille, 0, False)
+            grille[i] = ""
+            if score > meilleur_score:
+                meilleur_score = score
+                coup = i
         return coup
 
     boutons = []
@@ -155,6 +163,14 @@ def main(page: ft.Page):
     def changer_mode(e):
         nonlocal mode_ia
         mode_ia = (e.control.value == "ia")
+        selecteur_difficulte.visible = mode_ia
+        scores["X"] = scores["O"] = scores["Nul"] = 0
+        actualiser_scores()
+        reinitialiser()
+
+    def changer_difficulte(e):
+        nonlocal niveau_ia
+        niveau_ia = e.control.value
         scores["X"] = scores["O"] = scores["Nul"] = 0
         actualiser_scores()
         reinitialiser()
@@ -211,6 +227,19 @@ def main(page: ft.Page):
         ),
     )
 
+    selecteur_difficulte = ft.RadioGroup(
+        value="moyen",
+        on_change=changer_difficulte,
+        content=ft.Row(
+            [
+                ft.Radio(value="facile", label="Facile"),
+                ft.Radio(value="moyen", label="Moyen"),
+                ft.Radio(value="imbattable", label="Pro"),
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+        ),
+    )
+
     bouton_rejouer = ft.Button(
         "Nouvelle partie",
         icon=ft.Icons.REFRESH,
@@ -223,12 +252,13 @@ def main(page: ft.Page):
     page.add(
         ft.Text("MORPION PRO", size=28, weight=ft.FontWeight.BOLD, color="white"),
         selecteur_mode,
+        selecteur_difficulte,
         tableau_scores,
-        ft.Container(height=10),
+        ft.Container(height=6),
         statut_texte,
-        ft.Container(height=10),
+        ft.Container(height=6),
         grille_ui,
-        ft.Container(height=15),
+        ft.Container(height=12),
         bouton_rejouer,
     )
 
