@@ -211,7 +211,7 @@ def main(page: ft.Page):
         ),
     )
 
-    bouton_rejouer = ft.ElevatedButton(
+    bouton_rejouer = ft.Button(
         "Nouvelle partie",
         icon=ft.Icons.REFRESH,
         bgcolor="#2563EB",
