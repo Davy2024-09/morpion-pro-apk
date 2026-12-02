@@ -25,16 +25,11 @@ jobs:
       - name: Accepter les licences Android SDK
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Installer Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-
       - name: Installer Flet
-        run: pip install flet
+        run: pip install flet-cli flet
 
       - name: Compiler l'APK
-        run: flet build apk --project "morpion-pro" --product "Morpion Pro" --org "com.davy.morpion" --no-rich-output
+        run: flet build apk --yes --project "morpion-pro" --product "Morpion Pro" --org "com.davy.morpion" --no-rich-output
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
