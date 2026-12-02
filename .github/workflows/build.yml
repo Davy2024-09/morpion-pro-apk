@@ -34,7 +34,7 @@ jobs:
         run: pip install flet
 
       - name: Compiler l'APK
-        run: flet build apk --project "morpion-pro" --product "Morpion Pro" --org "com.davy.morpion"
+        run: flet build apk --project "morpion-pro" --product "Morpion Pro" --org "com.davy.morpion" --verbose
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
